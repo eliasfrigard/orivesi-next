@@ -16,6 +16,7 @@ export default function Navbar({ transparent = false }) {
   const links = [
     { title: 'Koti', page: '/', type: 'all' },
     { title: 'All Stars', page: '/about', type: 'all' },
+    { title: 'Levy', page: '/album', type: 'all' },
     { title: 'Uutiset', page: '/news', type: 'all' },
     { title: 'Tapahtumat', page: '/events', type: 'all' },
     { title: 'Nuotit', page: '/scores/1', type: 'desktop' },
@@ -172,7 +173,7 @@ export default function Navbar({ transparent = false }) {
       </div>
       {isMobileNavOpen && (
         <div
-          className={`w-full min-h-[calc(100vh-75px)] flex-col gap-20 bg-secondary-500 fixed top-[75px] py-8 z-50 ${
+          className={`w-full bottom-0 overflow-y-auto flex-col gap-20 bg-secondary-500 fixed top-[75px] py-8 z-50 ${
             isMobileNavOpen ? 'flex' : 'hidden'
           } duration-300`}
         >
@@ -184,6 +185,7 @@ export default function Navbar({ transparent = false }) {
                   <li key={link.title}>
                     <Link href={link.page} legacyBehavior>
                       <a
+                        onClick={() => setIsMobileNavOpen(false)}
                         className={`
                     ${
                       router.pathname === link.page ||

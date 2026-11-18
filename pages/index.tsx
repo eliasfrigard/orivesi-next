@@ -7,7 +7,6 @@ import ShortPresentation from '../components/Modules/ShortPresentation'
 import AnimateIn from '../components/AnimateIn'
 
 import Hero from '../components/Modules/Hero'
-import Button from '../components/Button'
 
 export default function Home({ welcome, news, events }) {
   function isPrevious(date) {
@@ -61,28 +60,7 @@ export default function Home({ welcome, news, events }) {
             Suomen Suurin Pelimanniorkesteri
           </h2>
 
-          <div className="md:mt-3 flex flex-col gap-3">
-            <Button
-              color="bg-accent-500"
-              url="https://forms.gle/FSXQmBPHeyuRWH8x5"
-              externalUrl={true}
-            >
-              <div className="flex flex-col md:flex-row">
-                <p>Musta se vares -&nbsp;</p>
-                <p>Levyn ennakkotilaus</p>
-              </div>
-            </Button>
-            <Button
-              color="bg-accent-500"
-              url="https://forms.gle/7pRrHjKAwKhZvKDq6"
-              externalUrl={true}
-            >
-              <div className="flex flex-col md:flex-row">
-                <p>Yrityksille:&nbsp;</p>
-                <p>Yhteistyökumppaniksi levylle</p>
-              </div>
-            </Button>
-          </div>
+          <div className="md:mt-3 flex flex-col gap-3" />
         </AnimateIn>
       </Hero>
 
@@ -94,23 +72,6 @@ export default function Home({ welcome, news, events }) {
             linkText={welcome.Link_Text}
             linkUrl={welcome.Link_URL}
           />
-
-          <AnimateIn className="flex flex-col items-center text-center gap-6 px-4">
-            <h2 className="text-3xl md:text-4xl font-sketch text-accent-500 tracking-wide">
-              Musta se vares — Levyn Ennakkotilaus
-            </h2>
-            <p className="text-secondary-600 font-semibold font-work max-w-xl text-lg leading-relaxed">
-              Orivesi All Starsin uuden levyn ennakkotilaus on nyt avoinna!
-              Tilaa omasi alla olevan linkin kautta.
-            </p>
-            <Button
-              color="bg-accent-500"
-              url="https://forms.gle/FSXQmBPHeyuRWH8x5"
-              externalUrl={true}
-            >
-              Tilaa Ennakkoon
-            </Button>
-          </AnimateIn>
 
           <NewsHighlights news={latestNews}></NewsHighlights>
           <EventHighlights events={nextEvents}></EventHighlights>
