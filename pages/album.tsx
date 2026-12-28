@@ -19,24 +19,27 @@ function AlbumText({ text, className }: { text: string; className: string }) {
 
 function ReleaseBody({
   release,
-  priority,
+  featured = false,
 }: {
   release: AlbumPage['releases'][number]
-  priority?: boolean
+  featured?: boolean
 }) {
   const { cover, title, text } = release
   return (
     <>
-      <AlbumText text={text} className="mt-5 text-lg" />
+      <AlbumText
+        text={text}
+        className={`mt-5 text-left text-lg sm:text-center${featured ? ' max-sm:order-last' : ''}`}
+      />
       {cover && (
         <Image
           src={cover.src}
           alt={cover.alternativeText || `${title} - levyn kansi`}
           width={cover.width}
           height={cover.height}
-          priority={priority}
+          priority={featured}
           sizes="(max-width: 640px) 100vw, 672px"
-          className="mx-auto mt-8 h-auto max-h-[480px] w-full max-w-2xl object-contain"
+          className={`mx-auto mt-8 h-auto max-h-[480px] w-full max-w-2xl object-contain${featured ? ' max-sm:mt-5' : ''}`}
         />
       )}
     </>
@@ -67,9 +70,9 @@ export default function Album({ album }: InferGetStaticPropsType<typeof getStati
         </h1>
         <AlbumText text={album.intro} className="mt-5 text-lg" />
         {featured && (
-          <div className={featuredHeading ? 'mt-8' : undefined}>
+          <div className={`max-sm:flex max-sm:flex-col${featuredHeading ? ' mt-8' : ''}`}>
             {featuredHeading && <h2 className={releaseHeadingClass}>{featuredHeading}</h2>}
-            <ReleaseBody release={featured} priority />
+            <ReleaseBody release={featured} featured />
           </div>
         )}
       </section>
@@ -88,7 +91,7 @@ export default function Album({ album }: InferGetStaticPropsType<typeof getStati
             </h2>
             <AlbumText text={album.partnersIntro} className="mt-4" />
             {album.partners.length > 0 && (
-              <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-8 grid grid-cols-1 gap-4 min-[375px]:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                 {album.partners.map(({ id, name, logo }) => (
                   <li key={id} className="flex items-center justify-center">
                     <Image
@@ -96,8 +99,8 @@ export default function Album({ album }: InferGetStaticPropsType<typeof getStati
                       alt={name}
                       width={logo.width}
                       height={logo.height}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="h-48 w-full object-contain"
+                      sizes="(min-width: 1024px) 33vw, (min-width: 375px) 50vw, 100vw"
+                      className="h-28 w-full object-contain sm:h-48"
                     />
                   </li>
                 ))}
