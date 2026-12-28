@@ -1,3 +1,5 @@
+const imageDomains = require('./utils/imageDomains')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -9,7 +11,7 @@ const nextConfig = {
     API_DEV_TOKEN: process.env.API_TOKEN,
   },
   images: {
-    domains: ['orivesi-strapi-bucket.s3.eu-north-1.amazonaws.com'],
+    domains: imageDomains,
   },
   // i18n: {
   //   locales: ['fi'],

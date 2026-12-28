@@ -19,9 +19,11 @@ It uses the same `API_ADDRESS` as the other pages. Do not copy this token to
 The site uses Next.js ISR. On the first visit after the 60-second cache
 interval, Next.js starts refreshing the page in the background. Subsequent
 visits see the updated page after a successful refresh. Unpublished content
-returns the site's 404 after refresh; a CMS request failure keeps the last
-successful page. Verify this using a Next.js server (`npm run build` and
-`npm run start`), not a static export.
+returns the site's 404 after Strapi responds successfully with `data: null`.
+A missing CMS route, other CMS request failure, or unsupported media URL
+keeps the last successfully generated page. Covers and logos must use the
+S3 domain already configured for Next.js images. Verify this using a Next.js
+server (`npm run build` and `npm run start`), not a static export.
 
 To run the focused CMS loader tests with Node.js 22.18 or newer:
 

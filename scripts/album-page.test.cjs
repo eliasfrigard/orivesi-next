@@ -19,10 +19,11 @@ after(() => {
   else process.env.ALBUM_API_TOKEN = originalToken
 })
 
+const s3ImageUrl = 'https://orivesi-strapi-bucket.s3.eu-north-1.amazonaws.com/image.png'
 const media = {
   data: {
     id: 1,
-    attributes: { url: '/uploads/image.png', width: 240, height: 120, alternativeText: 'Album cover' },
+    attributes: { url: s3ImageUrl, width: 240, height: 120, alternativeText: 'Album cover' },
   },
 }
 
@@ -62,28 +63,42 @@ test('loads only live content and preserves the editor order and nested images',
   const album = await getAlbumPage()
   assert.deepEqual(album.releases.map(({ id }) => id), [7, 2])
   assert.deepEqual(album.releases[0].cover, {
-    src: 'https://cms.example/uploads/image.png',
+    src: s3ImageUrl,
     width: 240,
     height: 120,
     alternativeText: 'Album cover',
   })
   assert.equal(album.releases[1].cover, null)
-  assert.equal(album.partners[0].logo.src, 'https://cms.example/uploads/image.png')
+  assert.equal(album.partners[0].logo.src, s3ImageUrl)
 })
 
 test('distinguishes an unpublished single type from infrastructure failures', async (t) => {
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({ data: null, meta: {} }))
+
+  assert.equal(await getAlbumPage(), null)
+
+  fetchMock.mock.mockImplementation(async () => Response.json({
     data: null,
     error: { status: 404, name: 'NotFoundError' },
   }, { status: 404 }))
-
-  assert.equal(await getAlbumPage(), null)
+  await assert.rejects(getAlbumPage, /HTTP 404/)
 
   fetchMock.mock.mockImplementation(async () => new Response('Proxy error', { status: 404 }))
   await assert.rejects(getAlbumPage, /HTTP 404/)
 
   fetchMock.mock.mockImplementation(async () => new Response(null, { status: 403 }))
   await assert.rejects(getAlbumPage, /HTTP 403/)
+})
+
+test('rejects CMS-local media that the image optimizer cannot serve', async (t) => {
+  const localMedia = {
+    data: { ...media.data, attributes: { ...media.data.attributes, url: '/uploads/image.png' } },
+  }
+  t.mock.method(globalThis, 'fetch', async () => Response.json(payload({
+    Releases: [{ id: 1, Title: 'First', Cover: localMedia }],
+  })))
+
+  await assert.rejects(getAlbumPage, /Unsupported Levyt image host: Releases.Cover/)
 })
 
 test('rejects a partner row without a populated, usable logo', async (t) => {

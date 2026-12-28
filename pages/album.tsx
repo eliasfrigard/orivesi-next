@@ -5,6 +5,7 @@ import Layout from '../components/Layouts/Default'
 import { getAlbumPage, type AlbumPage } from '../utils/albumPage'
 
 const markdown = md()
+const releaseHeadingClass = 'break-words font-sketch text-3xl leading-tight tracking-normal sm:text-4xl'
 
 function AlbumText({ text, className }: { text: string; className: string }) {
   if (!text) return null
@@ -16,23 +17,16 @@ function AlbumText({ text, className }: { text: string; className: string }) {
   )
 }
 
-function Release({
+function ReleaseBody({
   release,
-  showTitle = true,
-  featured = false,
+  priority,
 }: {
   release: AlbumPage['releases'][number]
-  showTitle?: boolean
-  featured?: boolean
+  priority?: boolean
 }) {
   const { cover, title, text } = release
   return (
     <>
-      {showTitle && (
-        <h2 className="break-words font-sketch text-3xl leading-tight tracking-normal sm:text-4xl">
-          {title}
-        </h2>
-      )}
       <AlbumText text={text} className="mt-5 text-lg" />
       {cover && (
         <Image
@@ -40,7 +34,7 @@ function Release({
           alt={cover.alternativeText || `${title} - levyn kansi`}
           width={cover.width}
           height={cover.height}
-          priority={featured}
+          priority={priority}
           sizes="(max-width: 640px) 100vw, 672px"
           className="mx-auto mt-8 h-auto max-h-[480px] w-full max-w-2xl object-contain"
         />
@@ -51,6 +45,7 @@ function Release({
 
 export default function Album({ album }: InferGetStaticPropsType<typeof getStaticProps>) {
   const [featured, ...otherReleases] = album.releases
+  const featuredHeading = featured && featured.title !== album.title ? featured.title : null
 
   return (
     <Layout
@@ -72,8 +67,9 @@ export default function Album({ album }: InferGetStaticPropsType<typeof getStati
         </h1>
         <AlbumText text={album.intro} className="mt-5 text-lg" />
         {featured && (
-          <div className={featured.title === album.title ? undefined : 'mt-8'}>
-            <Release release={featured} showTitle={featured.title !== album.title} featured />
+          <div className={featuredHeading ? 'mt-8' : undefined}>
+            {featuredHeading && <h2 className={releaseHeadingClass}>{featuredHeading}</h2>}
+            <ReleaseBody release={featured} priority />
           </div>
         )}
       </section>
@@ -118,7 +114,8 @@ export default function Album({ album }: InferGetStaticPropsType<typeof getStati
         >
           {otherReleases.map((release) => (
             <article key={release.id} className="border-t border-secondary-500/10 pt-10 first:border-0 first:pt-0">
-              <Release release={release} />
+              <h2 className={releaseHeadingClass}>{release.title}</h2>
+              <ReleaseBody release={release} />
             </article>
           ))}
         </section>

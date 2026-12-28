@@ -1,3 +1,5 @@
+import imageDomains from './imageDomains.js'
+
 type Fields = Record<string, unknown>
 
 function isRecord(value: unknown): value is Fields {
@@ -43,6 +45,9 @@ function readImage(value: unknown, field: string, apiAddress: URL) {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
     throw new Error(`Invalid Levyt image protocol: ${field}`)
   }
+  if (!imageDomains.includes(url.hostname)) {
+    throw new Error(`Unsupported Levyt image host: ${field}`)
+  }
 
   return {
     src: url.href,
@@ -54,6 +59,8 @@ function readImage(value: unknown, field: string, apiAddress: URL) {
 
 function parseAlbumPage(payload: unknown, apiAddress: URL) {
   const { data } = record(payload, 'response')
+  if (data === null) return null
+
   const page = record(record(data, 'data').attributes, 'attributes')
 
   return {
@@ -82,7 +89,7 @@ function parseAlbumPage(payload: unknown, apiAddress: URL) {
   }
 }
 
-export type AlbumPage = ReturnType<typeof parseAlbumPage>
+export type AlbumPage = NonNullable<ReturnType<typeof parseAlbumPage>>
 
 export async function getAlbumPage(): Promise<AlbumPage | null> {
   const apiAddress = process.env.API_ADDRESS
@@ -102,14 +109,6 @@ export async function getAlbumPage(): Promise<AlbumPage | null> {
     signal: AbortSignal.timeout(10_000),
   })
 
-  if (response.status === 404 && response.headers.get('content-type')?.includes('application/json')) {
-    const body: unknown = await response.json()
-    // Strapi v4 returns this envelope when the single type has no live entry.
-    if (isRecord(body) && body.data === null && isRecord(body.error) &&
-      body.error.name === 'NotFoundError' && body.error.status === 404) {
-      return null
-    }
-  }
   if (!response.ok) throw new Error(`Levyt Strapi request failed (HTTP ${response.status})`)
 
   return parseAlbumPage(await response.json(), url)
